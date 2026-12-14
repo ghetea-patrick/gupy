@@ -6,6 +6,9 @@ Gupy is a small Python library for finding several topics in one piece of text. 
 
 **All nine models come trained and ready to use.** Pick one, give it a sentence and get a tuple back. If you have your own menu in mind, you can build a disk from scratch, too.
 
+> [!TIP]
+> Want to keep up with the latest changes, release notes, news, or updates across my projects? Visit **[wowland.org](https://wowland.org)**, where I list all my projects and keep you up to date with what I'm working on.
+
 [Get started](#get-started) · [Meet the nine](#meet-the-nine) · [Build your own disk](#build-your-own-disk) · [Use a JSON file](#use-a-json-file) · [Training results](#training-results) · [Three runs in the terminal](#three-runs-in-the-terminal) · [A little geometry](#a-little-geometry) · [Reference](#reference) · [Good to know](#good-to-know)
 
 ## Get started
