@@ -2,34 +2,21 @@
 
 **Tuna, salmon, or both? “Both” gets its own slice.**
 
-Gupy is a small Python library for finding several topics in one piece of text. Give it a set of labels and a few ways people ask for each combination. A character-level PyTorch model learns to point to one angle on a disk. The slice it lands in tells you which labels go together.
+Gupy is a small Python library for finding several topics in one piece of text. It calls each label a *coin* and gives every combination of coins a slice of a disk. A character-level PyTorch model reads your prompt and predicts one angle. The slice it lands in gives you the whole combination.
 
-Gupy calls a label a *coin*. Gin, the sushi example, has four of them. That gives it room for sixteen possible orders, including “Just the check, please.”
+**All nine models come trained and ready to use.** Pick one, give it a sentence and get a tuple back. If you have your own menu in mind, you can build a disk from scratch, too.
 
-[Get started](#get-started) · [A quick example](#a-quick-example) · [Build your own disk](#build-your-own-disk) · [Use a JSON file](#use-a-json-file) · [The nine presets](#the-nine-presets) · [Read a training run](#read-a-training-run) · [Reference](#reference) · [How the disk works](#how-the-disk-works) · [Good to know](#good-to-know)
+[Get started](#get-started) · [Meet the nine](#meet-the-nine) · [Build your own disk](#build-your-own-disk) · [Use a JSON file](#use-a-json-file) · [Training results](#training-results) · [Three runs in the terminal](#three-runs-in-the-terminal) · [A little geometry](#a-little-geometry) · [Reference](#reference) · [Good to know](#good-to-know)
 
 ## Get started
 
-Use Python 3.12 or newer for the setup below. Open a terminal in the folder containing `gupy.py`, `guru.py` and `dojo.py`. Install PyTorch and Normie in that same Python environment.
+Open a terminal in the folder containing `gupy.py`, `guru.py` and `dojo.py`. Use Python 3.12 or newer and install the two dependencies in the same environment.
 
 ```sh
 python -m pip install torch wowland-normie
 ```
 
-The distribution is called `wowland-normie`. Gupy imports `chatbot` from `normie` and uses it for both training and prediction. You can hand Gupy the original text.
-
-> [!IMPORTANT]
-> The nine presets ship with examples and empty weight files. Train the one you want before you use it. You can leave the other eight alone.
-
-Start with Gin.
-
-```sh
-python Gin/Gin.py
-```
-
-When you see **✓ Done**, open Python in the same folder.
-
-## A quick example
+Open Python in that folder. Let’s order something.
 
 ```python
 from gupy import Gin
@@ -39,7 +26,7 @@ print(sushi("Salmon and tuna, please."))
 print(sushi(["One tuna roll.", "Just the check, please."]))
 ```
 
-Here’s one run.
+Here’s what that looks like.
 
 ```text
 ('salmon', 'tuna')
@@ -54,11 +41,196 @@ You can also ask for the angle behind a prediction.
 print(sushi.angle("Salmon and tuna, please."))
 ```
 
-The exact number can change between runs. Two angles in the same sector give you the same order.
+Two angles in the same sector give you the same order. We’ll [come back to the angle](#a-little-geometry) over coffee.
+
+> [!TIP]
+> Keep each model’s folder beside `gupy.py`. Calling `Gin()` loads `Gin/Gin.gupy` for you. Gupy also calls Normie’s `chatbot()` during both training and prediction, so you can hand it the original text.
+
+## Meet the nine
+
+Each model has four coins and sixteen possible answers. The snippets use prompts from the included datasets. Follow a model’s **examples** link to see all 64.
+
+| If you’re looking for… | Try |
+| :--- | :--- |
+| Places to go | [Kin](#kin) for Tokyo · [Wakin](#wakin) for Osaka |
+| Help along the way | [Ryukin](#ryukin) for the subway · [Yamabuki](#yamabuki) for the hotel |
+| Something to pick up | [Tancho](#tancho) for the convenience store · [Gin](#gin) for sushi · [Kohaku](#kohaku) for coffee |
+| Plans for tonight | [Demekin](#demekin) for dinner · [Ponyo](#ponyo) for the festival |
+
+### Kin
+
+**Tokyo**  ·  `shibuya` · `asakusa` · `ueno` · `shinjuku`  ·  [Examples](Kin/Kin.json)
+
+Use Kin to turn a Tokyo itinerary into a set of neighborhood filters. Handy when somebody sends you a paragraph and the map would really prefer two pins.
+
+```python
+from gupy import Kin
+
+tokyo = Kin()
+print(tokyo("Ueno and Shibuya are on my list."))
+```
+
+```text
+('shibuya', 'ueno')
+```
+
+Ueno came first in the sentence. Shibuya comes first on Kin’s disk. Keep the original text if you also need the order of the stops.
+
+### Wakin
+
+**Osaka**  ·  `castle` · `aquarium` · `market` · `tower`  ·  [Examples](Wakin/Wakin.json)
+
+Wakin picks out Osaka sights. Use the result to pull up the right cards in a day planner, even when lunch gets as much attention as the sightseeing.
+
+```python
+from gupy import Wakin
+
+osaka = Wakin()
+print(osaka("Castle first, Kuromon Market for lunch."))
+```
+
+```text
+('castle', 'market')
+```
+
+That’s one card for the castle and one for the market. Lunch is between you and the market.
+
+### Ryukin
+
+**Subway help**  ·  `ticket` · `route` · `transfer` · `exit`  ·  [Examples](Ryukin/Ryukin.json)
+
+Ryukin sorts questions at a subway help desk. One person can need both the route map and the instructions for changing trains.
+
+```python
+from gupy import Ryukin
+
+subway = Ryukin()
+print(subway("Which subway line do I take and where do I transfer?"))
+```
+
+```text
+('route', 'transfer')
+```
+
+Your app can open both guides. It still needs a transit map to tell anyone which train to catch.
+
+### Yamabuki
+
+**Hotel requests**  ·  `towels` · `wifi` · `luggage` · `breakfast`  ·  [Examples](Yamabuki/Yamabuki.json)
+
+Yamabuki picks up the separate requests in a guest’s message. Use it at the front desk to find the relevant hotel information in one pass.
+
+```python
+from gupy import Yamabuki
+
+desk = Yamabuki()
+print(desk("Can we leave our bags here during breakfast?"))
+```
+
+```text
+('luggage', 'breakfast')
+```
+
+Bring up the luggage policy alongside the breakfast hours. Nobody has to ask twice.
+
+### Tancho
+
+**Convenience store lists**  ·  `onigiri` · `bento` · `water` · `umbrella`  ·  [Examples](Tancho/Tancho.json)
+
+Tancho turns a quick message into a shopping list. It’s a good fit for a convenience store search box, especially when the weather has just changed.
+
+```python
+from gupy import Tancho
+
+basket = Tancho()
+print(basket("I need a boxed lunch and an umbrella."))
+```
+
+```text
+('bento', 'umbrella')
+```
+
+“Boxed lunch” goes on the list as `bento`. The umbrella gets to keep its name.
+
+### Gin
+
+**Sushi orders**  ·  `salmon` · `tuna` · `shrimp` · `eel`  ·  [Examples](Gin/Gin.json)
+
+Gin picks out the kinds of sushi in an order. Use it to narrow down a menu or tag a message for the kitchen.
+
+```python
+from gupy import Gin
+
+sushi = Gin()
+print(sushi("Two tuna rolls and one salmon nigiri."))
+```
+
+```text
+('salmon', 'tuna')
+```
+
+Two tuna rolls still give you one `tuna` coin. Keep the quantities on the ticket.
+
+### Kohaku
+
+**Cafe orders**  ·  `matcha` · `coffee` · `milk` · `ice`  ·  [Examples](Kohaku/Kohaku.json)
+
+Kohaku picks out drinks and extras for a cafe menu. Sometimes the most useful words in an order are the ones the customer left out.
+
+```python
+from gupy import Kohaku
+
+cafe = Kohaku()
+print(cafe("One iced latte."))
+```
+
+```text
+('coffee', 'milk', 'ice')
+```
+
+Three coins from three words. Nobody had to say “coffee” or “milk.”
+
+### Demekin
+
+**Meal ingredients**  ·  `rice` · `egg` · `chicken` · `onion`  ·  [Examples](Demekin/Demekin.json)
+
+Demekin turns a meal idea into ingredients for a recipe filter. It knows four staples, which happen to come together rather nicely in a bowl of oyakodon.
+
+```python
+from gupy import Demekin
+
+kitchen = Demekin()
+print(kitchen("Let's make oyakodon with chicken, egg and onion over rice."))
+```
+
+```text
+('rice', 'egg', 'chicken', 'onion')
+```
+
+All four coins in one bowl. You’ll still want the recipe for quantities and seasoning.
+
+### Ponyo
+
+**Summer festivals**  ·  `fireworks` · `games` · `music` · `food`  ·  [Examples](Ponyo/Ponyo.json)
+
+Ponyo picks out the parts of a festival someone wants to see, hear, play or eat. Use it to filter an evening program.
+
+```python
+from gupy import Ponyo
+
+festival = Ponyo()
+print(festival("Takoyaki and fireworks, please."))
+```
+
+```text
+('fireworks', 'food')
+```
+
+Show the food stalls and the fireworks schedule. Preferably in that order.
 
 ## Build your own disk
 
-Suppose you run a coffee stand. Every order starts with coffee, so all you need to keep track of is milk and ice.
+Remember Kohaku’s iced latte? Suppose your stand sells exactly one thing, and it’s coffee. Now the only questions are “Milk?” and “Ice?” Two coins will do nicely.
 
 ```python
 from gupy import Gupy
@@ -78,7 +250,7 @@ print(coffee("An iced latte."))
 
 Read the arrows from the model’s point of view. **`<<` brings something in. `>>` writes something out.** Both return the same model. The `_ =` just gives that return value somewhere to go.
 
-The first line with `<<` sets the coins and their order. The second adds examples. The first `>>` trains the model and saves the best weights to `coffee.gupy`. You can use the trained model immediately.
+The first line with `<<` sets the coins and their order. The second adds examples. The first `>>` trains the model and saves the best weights to `coffee.gupy`. You can use the trained model immediately. This time an iced latte needs just `("milk", "ice")`. The coffee goes without saying.
 
 To pick up the same model tomorrow, load its checkpoint.
 
@@ -120,46 +292,87 @@ _ = coffee << Path("coffee.json")
 _ = coffee >> "counter.gupy"
 ```
 
-That’s the same pattern the nine training scripts use. The scripts also read your command-line options and locate the files beside each script, so you can run them from another directory.
+Want to try a different training setup with Gin’s examples? Give your experiment its own filename so the original stays where it is.
 
-## The nine presets
+```python
+from gupy import Gupy
 
-Each preset has four coins, sixteen sectors and 64 ASCII prompts. Every combination gets four examples, including the empty one. That makes 576 prompts across the nine datasets.
-
-| Preset | What it picks out | Coins in disk order |
-| --- | --- | --- |
-| [Kin](Kin/Kin.py) | Stops on a Tokyo itinerary | `shibuya`, `asakusa`, `ueno`, `shinjuku` |
-| [Gin](Gin/Gin.py) | A sushi order | `salmon`, `tuna`, `shrimp`, `eel` |
-| [Ryukin](Ryukin/Ryukin.py) | What a subway rider needs help with | `ticket`, `route`, `transfer`, `exit` |
-| [Wakin](Wakin/Wakin.py) | Sights on an Osaka day trip | `castle`, `aquarium`, `market`, `tower` |
-| [Demekin](Demekin/Demekin.py) | Ingredients for a Japanese meal | `rice`, `egg`, `chicken`, `onion` |
-| [Kohaku](Kohaku/Kohaku.py) | The details of a cafe order | `matcha`, `coffee`, `milk`, `ice` |
-| [Tancho](Tancho/Tancho.py) | A convenience store shopping list | `onigiri`, `bento`, `water`, `umbrella` |
-| [Yamabuki](Yamabuki/Yamabuki.py) | Hotel guest requests | `towels`, `wifi`, `luggage`, `breakfast` |
-| [Ponyo](Ponyo/Ponyo.py) | Plans for a summer festival | `fireworks`, `games`, `music`, `food` |
-
-To try another preset, use its name in both places. For example, run `python Kohaku/Kohaku.py`, then use `from gupy import Kohaku` and `cafe = Kohaku()`.
-
-## Read a training run
-
-The first bar tells you about the dataset. The second follows training. Here’s a shortened view of a run with eight distinct prompts and a recommendation of 64.
-
-```text
-Dataset   | 0 | ◆◆◆ | 8 | ◇◇◇◇◇◇◇◇◇◇◇◇◇◇◇◇◇◇◇◇ | 64 |
-Training  | ◆◆◆◆◆◆◆◈◆◆◆◆◆◆◆◈◇◇◇◇◇◇◇◇◇◇◇◇◇◇◇◇ |  50% |
-Saved     |  25 | 0.16894327 (-)
-          |  50 | 0.04157329 (-)
+experiment = Gupy(epochs=100, batch_size=16)
+_ = experiment << "Gin/Gin.json"
+_ = experiment >> "experiments/sushi.gupy"
 ```
 
-- **◆** shows the prompts you have or the training already completed.
-- **◇** shows the gap to the recommendation or the training still ahead.
-- **◈** marks a saved epoch. Each marked epoch has a loss row underneath.
+The nine training scripts use the same arrows. They look for the dataset beside the script and write back to the preset’s own `.gupy` file. Run one when you want to **retrain** that model.
 
-Pass the recommendation and the dataset bar grows to fit your actual count. The recommendation stays marked along the way. Check the sector count too. Sixty-four ways to order tuna still cover just one sector.
+## Training results
 
-A `(+)` means the loss rose since the previous epoch. A `(-)` means it fell. The first epoch and unchanged losses have no sign. The log records every epoch, including the ones between saves.
+Each model trained on 64 distinct prompts, four for each of its sixteen sectors. That’s 576 ASCII prompts across the nine datasets, including examples for “none of the above.”
 
-For Gin, the files end up here.
+Here are the saved losses from those runs. Lower means the model landed closer to the centers it was aiming for. Read across a row to follow one model from its first checkpoint to its best one.
+
+| Model | Epoch 99 | Epoch 198 | Best epoch | Best training loss |
+| :--- | ---: | ---: | ---: | ---: |
+| [Kin](#kin) | `0.00376887` | — | 156 | **`0.00000761`** |
+| [Wakin](#wakin) | `0.02259594` | `0.00053351` | 269 | **`0.00007217`** |
+| [Ryukin](#ryukin) | `0.00139432` | — | 148 | **`0.00000285`** |
+| [Yamabuki](#yamabuki) | `0.03184012` | `0.00038737` | 256 | **`0.00008090`** |
+| [Tancho](#tancho) | `0.02993499` | `0.00012185` | 226 | **`0.00002946`** |
+| [Gin](#gin) | `0.02628002` | `0.00019700` | 236 | **`0.00003874`** |
+| [Kohaku](#kohaku) | `0.03213264` | `0.00039757` | 257 | **`0.00005706`** |
+| [Demekin](#demekin) | `0.02608482` | `0.00014556` | 230 | **`0.00003742`** |
+| [Ponyo](#ponyo) | `0.02046635` | — | 192 | **`0.00001474`** |
+
+A dash means there’s no separate checkpoint at epoch 198. Kin, Ryukin and Ponyo had already found their best weights by then. The 396 epochs in the terminal are an upper limit. Gupy can stop early once the loss settles down, and it keeps the weights from the best epoch.
+
+> [!NOTE]
+> These numbers measure the fit on the training prompts. Check the sector count alongside the prompt count. Sixty-four ways to order tuna still cover just one sector.
+
+## Three runs in the terminal
+
+The **Dataset** bar compares distinct normalized prompts with the recommended count. Go past the recommendation and the bar grows to fit. The **Training** bar follows the epochs.
+
+**◆** Complete  ·  **◇** Still to go  ·  **◈** Checkpoint saved
+
+The sign beside each loss compares it with the **previous epoch**. A `(-)` means it fell, a `(+)` means it rose. The first epoch and unchanged losses have no sign. The log keeps the epochs between checkpoints, too.
+
+### Yamabuki · [`Yamabuki.py`](Yamabuki/Yamabuki.py)
+
+```text
+Yamabuki  ·  64 prompts  ·  64 recommended  ·  16/16 sectors  ·  396 epochs
+Dataset   | 0 | ◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆ | 64 |
+Training  | ◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◈◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◈◆◆◆◆◆◆◆◆◆◆◆◈ | 100% |
+Saved     |  99 | 0.03184012 (-)
+          | 198 | 0.00038737 (-)
+          | 256 | 0.00008090 (-)
+✓ Done  Saved Yamabuki.gupy. Best loss 0.00008090 at epoch 256.
+```
+
+### Wakin · [`Wakin.py`](Wakin/Wakin.py)
+
+```text
+Wakin  ·  64 prompts  ·  64 recommended  ·  16/16 sectors  ·  396 epochs
+Dataset   | 0 | ◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆ | 64 |
+Training  | ◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◈◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◈◆◆◆◆◆◆◆◆◆◆◆◆◆◈ | 100% |
+Saved     |  99 | 0.02259594 (-)
+          | 198 | 0.00053351 (-)
+          | 269 | 0.00007217 (-)
+✓ Done  Saved Wakin.gupy. Best loss 0.00007217 at epoch 269.
+```
+
+### Ponyo · [`Ponyo.py`](Ponyo/Ponyo.py)
+
+```text
+Ponyo  ·  64 prompts  ·  64 recommended  ·  16/16 sectors  ·  396 epochs
+Dataset   | 0 | ◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆ | 64 |
+Training  | ◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◈◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◈ | 100% |
+Saved     |  99 | 0.02046635 (-)
+          | 192 | 0.00001474 (-)
+✓ Done  Saved Ponyo.gupy. Best loss 0.00001474 at epoch 192.
+```
+
+Ponyo got there in two saves. The fireworks were apparently on a schedule.
+
+Every model uses the same folder layout. Here’s where Gin keeps things.
 
 | Path | What you’ll find |
 | --- | --- |
@@ -168,7 +381,68 @@ For Gin, the files end up here.
 | `Gin/Gin.log` | Epochs, timestamps, losses and checkpoint names |
 | `Backup/Gin/` | Saved snapshots you can load separately |
 
-Training can finish early when the loss levels off. The best epoch can come before the last one. Gin loads the best one.
+## A little geometry
+
+### How much room does an iced latte get?
+
+Back at the coffee stand, each extra can be in or out. With $n$ coins, that gives us $N$ combinations. Split one turn into $N$ equal slices and call the width of a slice $\Delta$.
+
+$$
+N = 2^n
+\qquad\qquad
+\Delta = \frac{360^\circ}{N}
+$$
+
+With milk and ice we get four slices of $90^\circ$ each. Gupy starts with the empty combination, then works through combinations by size, following the original coin order within each size.
+
+The little hat in $\hat{\phi}$ marks the angle the model **picked**. The bar in $\bar{\phi}$ marks the **middle** of a slice.
+
+| Sector $k$ | Angle on the disk | Middle $\bar{\phi}(k)$ | What goes in the cup |
+| ---: | :--- | ---: | :--- |
+| 0 | $0^\circ \le \hat{\phi} < 90^\circ$ | $45^\circ$ | `()` |
+| 1 | $90^\circ \le \hat{\phi} < 180^\circ$ | $135^\circ$ | `("milk",)` |
+| 2 | $180^\circ \le \hat{\phi} < 270^\circ$ | $225^\circ$ | `("ice",)` |
+| 3 | $270^\circ \le \hat{\phi} < 360^\circ$ | $315^\circ$ | `("milk", "ice")` |
+
+### Where do we point?
+
+During training we aim for the middle of the right slice. That gives us the most room on either side.
+
+$$
+\bar{\phi}(k) = \left(k+\frac{1}{2}\right)\Delta
+$$
+
+The network reads the characters and produces one number, $t$, in turns. Gupy wraps it around the disk and converts it to degrees. Divide by the slice width and round down to find the sector.
+
+$$
+\hat{\phi}=360^\circ\,(t\bmod 1)
+\qquad\qquad
+\hat{k}=\left\lfloor\frac{\hat{\phi}}{\Delta}\right\rfloor
+$$
+
+A prediction of $300^\circ$ lands in sector 3. So does $315^\circ$. Both orders get milk and ice. Only one prediction hits the middle.
+
+A boundary belongs to the slice that starts there. At exactly $90^\circ$, you get milk.
+
+### Why go the long way around?
+
+Imagine two marks at $359^\circ$ and $1^\circ$. They’re two degrees apart. Going the other way takes $358^\circ$, which is a bit of a walk for a cup of coffee.
+
+For prompt $i$, call the middle of its target slice $\bar{\phi}_i = \bar{\phi}(k_i)$. Subtract that from the prediction $\hat{\phi}_i$ and take the short way around. The sign tells us which way we missed.
+
+$$
+d_i = \bigl((\hat{\phi}_i-\bar{\phi}_i+180^\circ)\bmod 360^\circ\bigr)-180^\circ
+$$
+
+Divide by half a turn, square the result and take the average over the $B$ prompts in the batch.
+
+$$
+\mathcal{L} = \frac{1}{B}\sum_{i=1}^{B}\left(\frac{d_i}{180^\circ}\right)^2
+$$
+
+For that $300^\circ$ prediction, the target was $315^\circ$. The miss is $-15^\circ$, so this order contributes $(-15/180)^2=1/144$ before averaging. **Right drink, a little off-center.** That’s how a model can get the combination right and still have a little loss left.
+
+Gupy measures the same loss across the full training set after each epoch. That’s the number you see in the log. The angle itself tells you where the prediction landed. It doesn’t tell you how confident the model is.
 
 ## Reference
 
@@ -213,21 +487,6 @@ Run `python Gin/Gin.py --help` for the command guide. All nine scripts accept th
 | `progress=False` | `--quiet` | Hide the display while keeping the log and checkpoints |
 
 Set `NO_COLOR` to turn off ANSI styling. Redirected output gets a static summary.
-
-## How the disk works
-
-With *n* coins, Gupy divides 360° into 2ⁿ equal sectors. It starts with the empty combination, then lists combinations by size and by the order of the coins. Here’s the whole coffee stand.
-
-| Angle | Center | Combination |
-| --- | --- | --- |
-| 0° ≤ angle < 90° | 45° | `()` |
-| 90° ≤ angle < 180° | 135° | `("milk",)` |
-| 180° ≤ angle < 270° | 225° | `("ice",)` |
-| 270° ≤ angle < 360° | 315° | `("milk", "ice")` |
-
-The model reads normalized characters and predicts one angle. Training measures the shortest distance around the circle to the correct sector’s center, divides by 180°, squares the result and averages it across the batch. That’s why 359° and 1° are only two degrees apart.
-
-A boundary belongs to the sector that starts there. At exactly 90°, you get milk. The angle tells you where the prediction landed. It doesn’t tell you how confident the model is.
 
 ## Good to know
 
