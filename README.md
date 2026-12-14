@@ -236,19 +236,19 @@ Remember Kohaku’s iced latte? Suppose your stand sells exactly one thing, and 
 from gupy import Gupy
 
 coffee = Gupy()
-_ = coffee << ("milk", "ice")
-_ = coffee << {
+coffee << ("milk", "ice")
+coffee << {
     (): ["Black coffee.", "A plain espresso.", "Hot and black, please."],
     ("milk",): ["Coffee with milk.", "A hot latte.", "Add a splash of milk."],
     ("ice",): ["Iced black coffee.", "An espresso over ice.", "Black with ice."],
     ("milk", "ice"): ["An iced latte.", "Milk and ice, please.", "Iced coffee with milk."],
 }
-_ = coffee >> "coffee"
+coffee >> "coffee"
 
 print(coffee("An iced latte."))
 ```
 
-Read the arrows from the model’s point of view. **`<<` brings something in. `>>` writes something out.** Both return the same model. The `_ =` just gives that return value somewhere to go.
+Read the arrows from the model’s point of view. **`<<` brings something in. `>>` writes something out.** Both return the same model.
 
 The first line with `<<` sets the coins and their order. The second adds examples. The first `>>` trains the model and saves the best weights to `coffee.gupy`. You can use the trained model immediately. This time an iced latte needs just `("milk", "ice")`. The coffee goes without saying.
 
@@ -288,8 +288,8 @@ from pathlib import Path
 from gupy import Gupy
 
 coffee = Gupy()
-_ = coffee << Path("coffee.json")
-_ = coffee >> "counter.gupy"
+coffee << Path("coffee.json")
+coffee >> "counter.gupy"
 ```
 
 Want to try a different training setup with Gin’s examples? Give your experiment its own filename so the original stays where it is.
@@ -298,8 +298,8 @@ Want to try a different training setup with Gin’s examples? Give your experime
 from gupy import Gupy
 
 experiment = Gupy(epochs=100, batch_size=16)
-_ = experiment << "Gin/Gin.json"
-_ = experiment >> "experiments/sushi.gupy"
+experiment << "Gin/Gin.json"
+experiment >> "experiments/sushi.gupy"
 ```
 
 The nine training scripts use the same arrows. They look for the dataset beside the script and write back to the preset’s own `.gupy` file. Run one when you want to **retrain** that model.
